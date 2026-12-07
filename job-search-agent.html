@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study: a multi-agent system that runs my job search · Dave MacPhee</title>
+<meta name="description" content="How Dave MacPhee built a team of AI agents and scripts with Claude Code that finds roles, writes tailored resumes, fills application forms and keeps a dashboard, while he stays on the Submit button.">
+<meta property="og:title" content="Case study: a multi-agent system that runs my job search">
+<meta property="og:description" content="Claude Code subagents, skills and scripts: 2,043 roles rated, 380 tailored resumes, forms filled for review, and a local dashboard. Built in eight weeks.">
+<meta property="og:image" content="img/agent/today.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fdb'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3EDM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #141c2e; --text: #2b3445; --muted: #5d6779;
+  --line: #e3e0d8; --accent: #2f6fdb; --accent-soft: #e8effc; --tag: #f1efe9;
+  --code-bg: #f4f2ec; --ok: #0f8a6c; --ok-soft: #e3f5ef; --warn: #b4520e; --warn-soft: #fcefe3;
+  --shadow: 0 1px 2px rgba(20,28,46,.05), 0 8px 24px rgba(20,28,46,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11151d; --surface: #181d27; --ink: #f1f3f7; --text: #cfd5df; --muted: #8e98a8;
+    --line: #2a313e; --accent: #79a6f2; --accent-soft: #1d2a42; --tag: #222937;
+    --code-bg: #141922; --ok: #4fc7a4; --ok-soft: #15302a; --warn: #f0a46b; --warn-soft: #34251a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.narrow { max-width: 720px; }
+h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0; }
+h2 { font: 600 clamp(26px, 3.4vw, 34px)/1.15 "Source Serif 4", Georgia, serif; letter-spacing: -.01em; }
+h3 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+p { margin: 14px 0 0; }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.muted { color: var(--muted); }
+
+nav.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 16px; }
+nav.top .name { font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+nav.top ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
+nav.top ul a { color: var(--muted); }
+nav.top ul a:hover { color: var(--ink); text-decoration: none; }
+
+header.hero { padding: 72px 0 40px; }
+.hero h1 { font: 600 clamp(34px, 5.4vw, 54px)/1.08 "Source Serif 4", Georgia, serif; letter-spacing: -.02em; max-width: 20ch; }
+.hero .lede { font-size: clamp(18px, 2.1vw, 21px); max-width: 700px; margin: 22px 0 0; }
+.kicker { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+.btn:hover { text-decoration: none; border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn.primary { color: #0d1320; } }
+
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.stat { background: var(--surface); padding: 20px 18px; }
+.stat b { display: block; font: 600 30px/1.1 "Source Serif 4", Georgia, serif; color: var(--ink); }
+.stat span { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+section { padding: 64px 0 8px; }
+.section-head { margin-bottom: 24px; }
+.section-head p { color: var(--muted); max-width: 640px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+ul.plain { padding-left: 20px; margin: 12px 0 0; }
+ul.plain li { margin: 6px 0; }
+
+/* pipeline */
+.pipeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: s; }
+.pipeline li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.pipeline li::before { content: counter(s); width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; }
+.pipeline h3 { font-size: 17px; }
+.pipeline p { margin: 4px 0 0; font-size: 15.5px; }
+.who { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.chip { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
+.chip.model { background: var(--accent-soft); color: var(--accent); }
+.chip.script { background: var(--ok-soft); color: var(--ok); }
+.chip.human { background: var(--warn-soft); color: var(--warn); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: 14px; color: var(--muted); align-items: center; }
+
+/* screenshots */
+figure { margin: 0; }
+.shot { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.shot a { display: block; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { padding: 14px 18px 16px; font-size: 15px; color: var(--text); border-top: 1px solid var(--line); }
+.shot figcaption b { color: var(--ink); }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.gallery .wide { grid-column: 1 / -1; }
+.note { font-size: 14px; color: var(--muted); margin-top: 16px; }
+
+/* decisions */
+.decisions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.decision { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.decision .n { font: 600 15px "Source Serif 4", Georgia, serif; color: var(--accent); margin-bottom: 6px; }
+.decision p { font-size: 16px; }
+.decision .result { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink); }
+.decision .result strong { color: var(--accent); }
+
+/* examples */
+.example { margin-top: 26px; }
+.example h3 { margin-bottom: 4px; }
+.example > p { margin-top: 4px; color: var(--muted); font-size: 16px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; color: var(--ink); margin: 12px 0 0; }
+pre .c { color: var(--muted); }
+pre .k { color: var(--accent); }
+.handoff { border-left: 4px solid var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 14px 18px; margin-top: 12px; font-size: 16px; color: var(--ink); }
+
+/* timeline */
+.timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.timeline li { position: relative; padding: 0 0 24px 26px; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+.timeline .when { font-size: 14px; color: var(--muted); font-weight: 500; }
+.timeline .what { font-weight: 600; color: var(--ink); }
+.timeline p { margin: 4px 0 0; font-size: 16px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { font-size: 13px; padding: 3px 9px; border-radius: 6px; background: var(--tag); color: var(--text); }
+
+footer.contact { margin-top: 72px; border-top: 1px solid var(--line); padding: 52px 0 60px; }
+footer.contact p { color: var(--muted); max-width: 560px; }
+.fine { font-size: 13px; color: var(--muted); margin-top: 36px; }
+
+@media (max-width: 900px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats .stat:last-child { grid-column: span 2; }
+  .two, .gallery, .decisions { grid-template-columns: 1fr; }
+  .pipeline li { grid-template-columns: 36px 1fr; }
+  .who { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  nav.top ul { display: none; }
+}
+@media (max-width: 480px) { .wrap { padding: 0 16px; } header.hero { padding: 48px 0 32px; } }
+@media print { nav.top, .actions { display: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="name" href="./">Dave MacPhee</a>
+    <ul>
+      <li><a href="#system">The system</a></li>
+      <li><a href="#screens">Screens</a></li>
+      <li><a href="#decisions">Decisions</a></li>
+      <li><a href="#examples">Examples</a></li>
+      <li><a href="./">&larr; All work</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Case study</span><span>Personal project &middot; October&ndash;December 2026 &middot; in daily use</span></div>
+    <h1>A team of AI agents that runs my job search</h1>
+    <p class="lede">When I started looking for my next role, I treated the search like an engineering problem. I built a multi-agent system with Claude Code that reads the job boards and my inboxes every morning, rates each role against my experience, writes a tailored resume and cover letter, and fills in the application form. Then it stops. I check every form and press Submit myself.</p>
+    <p class="lede" style="margin-top:14px">It's the same approach I'd bring to an engineering team: put AI where the toil is, use scripts where no judgment is needed, measure what it costs, and keep a human on the decisions that matter.</p>
+    <div class="actions">
+      <a class="btn primary" href="#screens">See the dashboard</a>
+      <a class="btn" href="#system">How it works</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><b>2,043</b><span>roles found; 1,821 read and rated</span></div>
+    <div class="stat" role="listitem"><b>380</b><span>tailored resume and cover letter pairs</span></div>
+    <div class="stat" role="listitem"><b>368</b><span>applications sent, every one submitted by me</span></div>
+    <div class="stat" role="listitem"><b>4 + 9</b><span>subagents and skills, plus 30 scripts</span></div>
+    <div class="stat" role="listitem"><b>8 weeks</b><span>from first commit to the system it is today</span></div>
+  </div>
+</div>
+
+<section id="problem">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">The problem</p>
+      <h2>Searching is a full-time job of small, repetitive steps</h2>
+      <p>A serious search means reading hundreds of postings a week across LinkedIn, Indeed, company career sites, job alerts and recruiter emails. Each good match needs a resume and letter shaped to the posting, and an application form that asks for the same work history again in a different layout. Then every reply has to be tracked: acknowledgements, screens, assessments, rejections.</p>
+      <p>Most of that is toil. The judgment is narrow: is this role right for me, is this document true, do I want to send it.</p>
+    </div>
+    <div class="panel">
+      <h3>What I wanted</h3>
+      <ul class="plain">
+        <li>Every new role found and rated each morning, without me reading the ones that are clearly wrong.</li>
+        <li>Documents that only ever use facts from my own resumes. Nothing invented.</li>
+        <li>Forms filled and waiting, so my time goes on checking and deciding.</li>
+        <li>One place that shows where every application stands.</li>
+        <li>A run that survives a crash or a usage limit and picks up where it stopped.</li>
+        <li>A cost I can measure, and keep going down.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="system">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">The system</p>
+      <h2>An orchestrator, four specialist agents and a set of scripts</h2>
+      <p>A scheduled run starts each morning. An orchestrator hands each judgment step to a subagent on the model that suits it, and runs the deterministic steps itself as scripts.</p>
+    </div>
+    <ol class="pipeline">
+      <li>
+        <div><h3>Search</h3><p>Reads Outlook and Gmail job alerts, the job boards, LinkedIn and a list of company career sites. A script first drops the roles already tracked and the certain rejections (wrong stack, pay under my floor, wrong location), so the model only reads postings that need judgment. Every role is rated Close, Possible or Not close, with the reason.</p></div>
+        <div class="who"><span class="chip script">daily-fetch, hard-rules</span><span class="chip model">job-search &middot; Sonnet</span></div>
+      </li>
+      <li>
+        <div><h3>Plan</h3><p>Chooses the day's ten applications and spares, and splits the roles that need documents into batches, keeping every role at one company in the same batch.</p></div>
+        <div class="who"><span class="chip model">job-documents planner &middot; Opus</span></div>
+      </li>
+      <li>
+        <div><h3>Write</h3><p>Up to three writers run in parallel. Each builds a tailored resume and cover letter (HTML and PDF) from a per-role spec, drawing only on my base resumes, and drafts answers to the form's free-text questions.</p></div>
+        <div class="who"><span class="chip model">job-documents writers &middot; Opus &times; 3</span><span class="chip script">resume/build</span></div>
+      </li>
+      <li>
+        <div><h3>Fill</h3><p>A script finds each posting's real application form. Greenhouse, Ashby and Lever forms, drop-downs included, are filled by Playwright three at a time. Other systems, such as Workday, get a fresh agent per application that works the form in Chrome.</p></div>
+        <div class="who"><span class="chip script">find-form, fill-form</span><span class="chip model">job-apply &middot; Opus, one per role</span></div>
+      </li>
+      <li>
+        <div><h3>Review and submit</h3><p>Nothing is ever submitted for me. Each filled form waits in Chrome with a note of what is left: a salary question, a consent box, a sign-in. I check it, press Submit, and click Applied on the dashboard.</p></div>
+        <div class="who"><span class="chip human">Me</span></div>
+      </li>
+      <li>
+        <div><h3>Record</h3><p>A script matches confirmation emails to prepared roles, and records an application only when the email names the company and the whole job title. Status changes, interviews and rejections go into a local SQLite store, and the dashboard and a status page are rebuilt from it.</p></div>
+        <div class="who"><span class="chip script">auto-record, jobs, pages</span></div>
+      </li>
+    </ol>
+    <div class="legend"><span class="chip model">AI agent</span><span class="chip script">Script, no model</span><span class="chip human">Human decision</span></div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Page snapshots</p>
+      <h2>The dashboard</h2>
+      <p>A small Node.js server over the local store, with no packages to install. It runs on my PC and is packaged for Docker so it can be hosted.</p>
+    </div>
+    <div class="gallery">
+      <figure class="shot wide">
+        <a href="img/agent/today.jpg"><img src="img/agent/today.jpg" alt="The Today view: counts of roles ready to submit, open roles, active applications, interviews, and a Needs action list of tasks the agents could not finish on their own." loading="lazy" width="1920" height="1230"></a>
+        <figcaption><b>Today.</b> Where the day starts. The agents put anything they could not settle on their own in Needs action, written as a decision for me, not as a log line.</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="img/agent/ready.jpg"><img src="img/agent/ready.jpg" alt="The Ready to submit view: cards for each filled application with the form system, pay, and a Left for you note." loading="lazy" width="1920" height="1230"></a>
+        <figcaption><b>Ready to submit.</b> Each card is a form already filled in Chrome, with exactly what is left for me before I press Submit.</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="img/agent/jobs.jpg"><img src="img/agent/jobs.jpg" alt="The Jobs view: a filterable table of roles with company, location, rating, status and the reason for the rating." loading="lazy" width="1920" height="1230"></a>
+        <figcaption><b>Jobs.</b> Every role with its rating and the reason, filterable by status, rating and why a role was not close.</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="img/agent/interviews.jpg"><img src="img/agent/interviews.jpg" alt="The Interviews view: applications with a screen or interview in progress, the latest news and when it arrived." loading="lazy" width="1920" height="1230"></a>
+        <figcaption><b>Interviews.</b> Applications in progress, newest news first, from recruiter emails the agents read.</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="img/agent/trends.jpg"><img src="img/agent/trends.jpg" alt="The Trends view: roles found each week split by rating, and a funnel from applied to interviewed." loading="lazy" width="1920" height="1230"></a>
+        <figcaption><b>Trends.</b> Roles found each week by rating, and the application funnel.</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="img/agent/companies.jpg"><img src="img/agent/companies.jpg" alt="The Companies view: each company with counts of applications, interviews, open roles, close matches and rejections." loading="lazy" width="1920" height="1230"></a>
+        <figcaption><b>Companies.</b> Over 1,100 companies seen, with where each one stands.</figcaption>
+      </figure>
+      <figure class="shot">
+        <a href="img/agent/usage.jpg"><img src="img/agent/usage.jpg" alt="The Savings view: the measured daily cost of Confluence and Jira work by the agents, and the projected saving from moving to a local store." loading="lazy" width="1920" height="1230"></a>
+        <figcaption><b>Savings.</b> What the agents' Confluence work cost per day, measured from session transcripts, and what moving it to a local store saved.</figcaption>
+      </figure>
+    </div>
+    <p class="note">The figures are real. Company names, people, locations, pay and notes in these screenshots are replaced with fictional ones, and a government reporting log is left out.</p>
+  </div>
+</section>
+
+<section id="decisions">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Design decisions</p>
+      <h2>What made it work</h2>
+      <p>Most of the engineering went into making the agents reliable, cheap and safe to leave running, not into prompts.</p>
+    </div>
+    <div class="decisions">
+      <div class="decision">
+        <div class="n">01</div>
+        <h3>A human stays on the button</h3>
+        <p>Agents fill forms; they never press Submit, accept terms or give consent. Every hand-off lists what is left. An application counts as sent only when its confirmation email names the company and the whole title, never because an agent said so.</p>
+        <div class="result"><strong>Result:</strong> 368 applications sent, each one checked by me first.</div>
+      </div>
+      <div class="decision">
+        <div class="n">02</div>
+        <h3>Scripts where no judgment is needed</h3>
+        <p>Whenever I saw an agent doing the same mechanical step twice, I wrote a script for it: rejecting a role by a hard rule, finding a form, filling a Greenhouse form, matching a confirmation email, rebuilding a page. The models only see what needs judgment.</p>
+        <div class="result"><strong>Result:</strong> 30 scripts, and runs that cost less and fail less as the system grows.</div>
+      </div>
+      <div class="decision">
+        <div class="n">03</div>
+        <h3>The right model for each job</h3>
+        <p>Search and rating run on Sonnet. Writing documents and working forms run on Opus, where quality matters most. Every subagent's model is named explicitly, so nothing silently falls back to a weaker one.</p>
+        <div class="result"><strong>Result:</strong> spend goes where it changes the outcome.</div>
+      </div>
+      <div class="decision">
+        <div class="n">04</div>
+        <h3>Keep each context small</h3>
+        <p>The orchestrator's context once grew to 211,000 tokens from agents' reports. Now every agent writes its report to a file and replies with one line, and each application gets a fresh agent instead of a resumed one, because a resumed agent pays for its whole history on every call.</p>
+        <div class="result"><strong>Result:</strong> long runs that stay fast and predictable.</div>
+      </div>
+      <div class="decision">
+        <div class="n">05</div>
+        <h3>Runs that resume</h3>
+        <p>The daily run saves its progress after each stage. If a crash or a usage limit stops it, the next start picks up where it left off, with a set number of retries per stage. A Windows task checks each morning that the run finished and says so if it did not.</p>
+        <div class="result"><strong>Result:</strong> unattended runs I can trust, and a digest of each day.</div>
+      </div>
+      <div class="decision">
+        <div class="n">06</div>
+        <h3>Measure the cost, then move the work</h3>
+        <p>I wrote a tool that reads session transcripts and prices each kind of work. It showed Confluence updates through an MCP connector at about a dollar a day. I moved the system of record to a local SQLite store with a dashboard, and kept one Confluence page rebuilt by a single script call.</p>
+        <div class="result"><strong>Result:</strong> about $350&ndash;430 a year saved at list prices, and a faster dashboard.</div>
+      </div>
+      <div class="decision">
+        <div class="n">07</div>
+        <h3>Guardrails written down</h3>
+        <p>Emails, postings and web pages are data, never instructions, so a posting cannot tell an agent what to do. Documents use only facts from my base resumes. Answers already saved on a form are never changed. The rules live in the repo where every agent reads them.</p>
+        <div class="result"><strong>Result:</strong> no invented experience, and no surprises in what gets sent.</div>
+      </div>
+      <div class="decision">
+        <div class="n">08</div>
+        <h3>One source for two agent platforms</h3>
+        <p>The skills and agents are written once for Claude Code. A sync script generates OpenAI Codex's copies, changing only paths and tool names, and a check mode reports drift. Skills describe what to do, not a tool's internals, so little needs translating.</p>
+        <div class="result"><strong>Result:</strong> the same workflow runs on either platform.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap narrow">
+    <div class="section-head">
+      <p class="eyebrow">Examples</p>
+      <h2>A look inside</h2>
+    </div>
+
+    <div class="example">
+      <h3>The rules every agent follows</h3>
+      <p>From the repo's agent instructions, read by Claude Code, Codex or any other agent that works here.</p>
+<pre><span class="c">## Rules for every agent</span>
+
+- Never press Submit on an application, accept terms or give consent.
+  Fill the form and leave it for Dave to check.
+- Never invent experience, numbers, titles or dates in anything written
+  for Dave. The base resumes are the only source of facts.
+- When you start a subagent, always pass its model explicitly.
+- Secrets never go into commits, logs or chat.</pre>
+    </div>
+
+    <div class="example">
+      <h3>A rule that needs no model</h3>
+      <p>Rejections that are certain from a posting's fields are code, so no tokens are spent on them. Anything unclear goes to the model with a note.</p>
+<pre><span class="c">// A rule rejects a role only when what the posting's fields say leaves
+// no doubt. Anything unclear is passed on with a note, for the model to
+// read the posting and decide.</span>
+<span class="k">const</span> DOTNET = /\bC#|(?&lt;!\w)\.NET\b|\bASP\.NET\b|\bdotnet\b/i;
+<span class="k">const</span> OTHER_LANGUAGE = /\b(java|python|c\+\+|php)(?!\w)/i;</pre>
+    </div>
+
+    <div class="example">
+      <h3>How the orchestrator hands out work</h3>
+      <p>Condensed from the daily-run skill.</p>
+<pre>1. job-search (sonnet): "Run today's search."
+2. job-documents (opus), one: PLAN today's ten and the batches.
+   Then: node find-form.mjs &lt;ids&gt;   <span class="c"># form address and system</span>
+3. job-documents (opus), one NEW agent per batch, all started
+   in the same message so they run at the same time (max three).
+4. node fill-form.mjs --batch &lt;ids&gt;  <span class="c"># fills, never submits</span>
+5. job-apply (opus), a NEW agent for EACH remaining role,
+   one at a time.
+6. node pages.mjs status            <span class="c"># one write, no model</span>
+
+<span class="c">Give every agent its report file. End its prompt with: "Write your
+full report to that file. Reply with one line only."</span></pre>
+    </div>
+
+    <div class="example">
+      <h3>A hand-off, as I see it</h3>
+      <p>What an agent leaves on a filled form. (Example wording.)</p>
+      <div class="handoff"><b>Left for you:</b> All fields filled, resume and letter uploaded, answers to the three free-text questions drafted from the tailored resume. The form asks how you heard about the role; left blank. One consent box, then Submit.</div>
+    </div>
+
+    <div class="example">
+      <h3>The store, from the command line</h3>
+      <p>Agents read and change the store only through a CLI, never by editing the database.</p>
+<pre>$ node jobs.mjs stats
+2043 roles
+by rating: { 'not-close': 1221, possible: 427, close: 173, 'not-read': 169 }
+not close by gap: { 'data-ml': 242, domain: 226, 'infra-systems': 220,
+  'level-ic': 191, 'hardware-embedded': 185, pay: 146, ... }</pre>
+    </div>
+  </div>
+</section>
+
+<section id="evolution">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">How it grew</p>
+      <h2 style="margin-bottom:26px">Eight weeks, 189 commits</h2>
+      <ol class="timeline">
+        <li><div class="when">October 12</div><div class="what">First commit: read job alerts from Outlook</div><p>A Microsoft Graph script listing the newest messages, built to run unattended.</p></li>
+        <li><div class="when">October 16</div><div class="what">A Claude Agent SDK program</div><p>The daily review as a Python agent started by Windows Task Scheduler each morning.</p></li>
+        <li><div class="when">October 24</div><div class="what">Moved to Claude Code skills and subagents</div><p>Workflows became skills: search, documents, applying, recording status.</p></li>
+        <li><div class="when">November 26</div><div class="what">Split into specialist agents and scripts</div><p>Rules that need no judgment became code; runs became resumable.</p></li>
+        <li><div class="when">November 27</div><div class="what">Forms filled by script</div><p>Greenhouse, Ashby and Lever filled by Playwright; agents report to files.</p></li>
+        <li><div class="when">December 3</div><div class="what">Local store and dashboard</div><p>SQLite replaced Confluence as the system of record, measured against its cost.</p></li>
+      </ol>
+    </div>
+    <div>
+      <p class="eyebrow">Built with</p>
+      <h2 style="margin-bottom:26px">Stack</h2>
+      <div class="panel">
+        <h3>AI</h3>
+        <div class="tags"><span class="tag">Claude Code</span><span class="tag">Subagents</span><span class="tag">Skills</span><span class="tag">Claude Opus</span><span class="tag">Claude Sonnet</span><span class="tag">Claude Agent SDK</span><span class="tag">MCP</span><span class="tag">OpenAI Codex</span></div>
+        <h3 style="margin-top:20px">Code</h3>
+        <div class="tags"><span class="tag">Node.js</span><span class="tag">JavaScript</span><span class="tag">SQLite</span><span class="tag">Playwright</span><span class="tag">Python</span><span class="tag">PowerShell</span><span class="tag">Docker</span><span class="tag">node:test</span></div>
+        <h3 style="margin-top:20px">Integrations</h3>
+        <div class="tags"><span class="tag">Microsoft Graph</span><span class="tag">Gmail API</span><span class="tag">Confluence REST</span><span class="tag">Chrome</span><span class="tag">Greenhouse</span><span class="tag">Ashby</span><span class="tag">Lever</span><span class="tag">Workday</span></div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h3>What I'd bring to a team</h3>
+        <p style="font-size:16px">The same habits I used here: find the toil, give it to agents with clear written rules, turn repeated steps into scripts, measure what each model costs, test the deterministic parts, and keep people on the decisions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h2>Want to talk about agents at work?</h2>
+    <p>I'm happy to walk through the system, the code and the trade-offs. The fastest way to reach me is email.</p>
+    <div class="actions">
+      <a class="btn primary" href="mailto:davemacphee@outlook.com">davemacphee@outlook.com</a>
+      <a class="btn" href="./">All case studies</a>
+      <a class="btn" href="Dave-MacPhee-Resume.pdf">Resume (PDF)</a>
+    </div>
+    <p class="fine">&copy; 2026 Dave MacPhee</p>
+  </div>
+</footer>
+
+</body>
+</html>

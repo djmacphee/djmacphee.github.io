@@ -100,6 +100,11 @@ section { padding: 72px 0 8px; }
 .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 18px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; }
 .card.wide { grid-column: 1 / -1; }
+.card.agent { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; }
+.card.agent > div { display: flex; flex-direction: column; height: 100%; }
+.thumb { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.thumb img { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) { .card.agent { grid-template-columns: 1fr; } }
 .card .where { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
 .card p { margin: 10px 0 0; }
 .card .outcome { margin-top: auto; padding-top: 16px; }
@@ -223,6 +228,17 @@ footer.contact p { color: var(--muted); max-width: 560px; }
     </article>
 
     <div class="cards">
+      <article class="card wide agent">
+        <div>
+          <div class="where">Personal project &middot; 2026 &middot; in daily use</div>
+          <h3>A team of AI agents that runs my job search</h3>
+          <p>I built a multi-agent system with Claude Code that reads the job boards and my inboxes each morning, rates every role, writes a tailored resume and cover letter from my own resumes, and fills in the application form. Then it stops, and I press Submit. Scripts handle every step that needs no judgment, and I measure what each model costs.</p>
+          <div class="tags" style="margin-top:14px"><span class="tag">Claude Code subagents</span><span class="tag">Skills</span><span class="tag">Opus &amp; Sonnet</span><span class="tag">Node.js</span><span class="tag">SQLite</span><span class="tag">Playwright</span></div>
+          <div class="outcome"><div><strong>Result:</strong> 2,043 roles rated, 380 tailored resumes, 368 applications sent, all checked by me first. <a href="job-search-agent.html">Read the case study &rarr;</a></div></div>
+        </div>
+        <a class="thumb" href="job-search-agent.html" aria-label="Read the job search agent case study"><img src="img/agent/today.jpg" alt="The job search dashboard's Today view" loading="lazy" width="1920" height="1230"></a>
+      </article>
+
       <article class="card wide">
         <div class="where">Roku &middot; 2026</div>
         <h3>A one-stop dashboard for Dev, QA and Product</h3>
