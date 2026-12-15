@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study: moving QA from manual to automated and AI · Dave MacPhee</title>
+<meta name="description" content="How Dave MacPhee took Roku's test cycles from six months to a month to a week: upskilling the team in Python, coaching engineers to automate what they repeat, and building AI agents for the toil.">
+<meta property="og:title" content="Case study: moving QA from manual to automated and AI">
+<meta property="og:description" content="Test cycles from six months to a month to a week, a team taught Python, and AI agents on triage and release checks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fdb'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3EDM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #141c2e; --text: #2b3445; --muted: #5d6779;
+  --line: #e3e0d8; --accent: #2f6fdb; --accent-soft: #e8effc; --tag: #f1efe9;
+  --code-bg: #f4f2ec; --ok: #0f8a6c; --ok-soft: #e3f5ef; --warn: #b4520e; --warn-soft: #fcefe3;
+  --shadow: 0 1px 2px rgba(20,28,46,.05), 0 8px 24px rgba(20,28,46,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11151d; --surface: #181d27; --ink: #f1f3f7; --text: #cfd5df; --muted: #8e98a8;
+    --line: #2a313e; --accent: #79a6f2; --accent-soft: #1d2a42; --tag: #222937;
+    --code-bg: #141922; --ok: #4fc7a4; --ok-soft: #15302a; --warn: #f0a46b; --warn-soft: #34251a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.narrow { max-width: 720px; }
+h1, h2, h3 { color: var(--ink); line-height: 1.2; margin: 0; }
+h2 { font: 600 clamp(26px, 3.4vw, 34px)/1.15 "Source Serif 4", Georgia, serif; letter-spacing: -.01em; }
+h3 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+p { margin: 14px 0 0; }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.muted { color: var(--muted); }
+
+nav.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 16px; }
+nav.top .name { font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+nav.top ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
+nav.top ul a { color: var(--muted); }
+nav.top ul a:hover { color: var(--ink); text-decoration: none; }
+
+header.hero { padding: 72px 0 40px; }
+.hero h1 { font: 600 clamp(34px, 5.4vw, 54px)/1.08 "Source Serif 4", Georgia, serif; letter-spacing: -.02em; max-width: 20ch; }
+.hero .lede { font-size: clamp(18px, 2.1vw, 21px); max-width: 700px; margin: 22px 0 0; }
+.kicker { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+.btn:hover { text-decoration: none; border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn.primary { color: #0d1320; } }
+
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.stat { background: var(--surface); padding: 20px 18px; }
+.stat b { display: block; font: 600 30px/1.1 "Source Serif 4", Georgia, serif; color: var(--ink); }
+.stat span { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+section { padding: 64px 0 8px; }
+.section-head { margin-bottom: 24px; }
+.section-head p { color: var(--muted); max-width: 640px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+ul.plain { padding-left: 20px; margin: 12px 0 0; }
+ul.plain li { margin: 6px 0; }
+
+/* pipeline */
+.pipeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: s; }
+.pipeline li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.pipeline li::before { content: counter(s); width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; }
+.pipeline h3 { font-size: 17px; }
+.pipeline p { margin: 4px 0 0; font-size: 15.5px; }
+.who { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.chip { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
+.chip.model { background: var(--accent-soft); color: var(--accent); }
+.chip.script { background: var(--ok-soft); color: var(--ok); }
+.chip.human { background: var(--warn-soft); color: var(--warn); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: 14px; color: var(--muted); align-items: center; }
+
+/* screenshots */
+figure { margin: 0; }
+.shot { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.shot a { display: block; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { padding: 14px 18px 16px; font-size: 15px; color: var(--text); border-top: 1px solid var(--line); }
+.shot figcaption b { color: var(--ink); }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.gallery .wide { grid-column: 1 / -1; }
+.note { font-size: 14px; color: var(--muted); margin-top: 16px; }
+
+/* decisions */
+.decisions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.decision { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.decision .n { font: 600 15px "Source Serif 4", Georgia, serif; color: var(--accent); margin-bottom: 6px; }
+.decision p { font-size: 16px; }
+.decision .result { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink); }
+.decision .result strong { color: var(--accent); }
+
+/* examples */
+.example { margin-top: 26px; }
+.example h3 { margin-bottom: 4px; }
+.example > p { margin-top: 4px; color: var(--muted); font-size: 16px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; color: var(--ink); margin: 12px 0 0; }
+pre .c { color: var(--muted); }
+pre .k { color: var(--accent); }
+.handoff { border-left: 4px solid var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 14px 18px; margin-top: 12px; font-size: 16px; color: var(--ink); }
+
+/* timeline */
+.timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.timeline li { position: relative; padding: 0 0 24px 26px; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+.timeline .when { font-size: 14px; color: var(--muted); font-weight: 500; }
+.timeline .what { font-weight: 600; color: var(--ink); }
+.timeline p { margin: 4px 0 0; font-size: 16px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { font-size: 13px; padding: 3px 9px; border-radius: 6px; background: var(--tag); color: var(--text); }
+
+footer.contact { margin-top: 72px; border-top: 1px solid var(--line); padding: 52px 0 60px; }
+footer.contact p { color: var(--muted); max-width: 560px; }
+.fine { font-size: 13px; color: var(--muted); margin-top: 36px; }
+
+@media (max-width: 900px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats .stat:last-child { grid-column: span 2; }
+  .two, .gallery, .decisions { grid-template-columns: 1fr; }
+  .pipeline li { grid-template-columns: 36px 1fr; }
+  .who { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  nav.top ul { display: none; }
+}
+@media (max-width: 480px) { .wrap { padding: 0 16px; } header.hero { padding: 48px 0 32px; } }
+@media print { nav.top, .actions { display: none; } body { background: #fff; } }
+</style>
+<style>
+.stats { grid-template-columns: repeat(4, 1fr); }
+.stat b.arrow { font-size: 26px; }
+.quote { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 18px 22px; margin-top: 16px; font: 600 clamp(18px, 2.2vw, 22px)/1.45 "Source Serif 4", Georgia, serif; color: var(--ink); }
+.quote small { display: block; font: 400 14px/1.5 Inter, system-ui, sans-serif; color: var(--muted); margin-top: 10px; }
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.steps .box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; font: 600 22px "Source Serif 4", Georgia, serif; color: var(--ink); }
+.steps .box.end { border-color: var(--accent); color: var(--accent); }
+.steps .go { color: var(--muted); font-size: 22px; }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } .stats .stat:last-child { grid-column: auto; } }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="name" href="./">Dave MacPhee</a>
+    <ul>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#moves">What I did</a></li>
+      <li><a href="#playbook">Playbook</a></li>
+      <li><a href="./">&larr; All work</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker"><span class="pill">Case study</span><span>Roku &middot; Subscriptions, OS, Voice and Payments</span></div>
+    <h1>From manual testing to automation and AI</h1>
+    <p class="lede">I took a quality organization that ran on manual testing and turned it into one that automates what it repeats. Test cycles went from six months to a month to a week, and the team could be ready to deploy within two hours of a fix. I did it by upskilling the people I already had, coaching them to ask the right question about their own work, and then giving them AI agents for the toil that was left.</p>
+    <div class="steps" aria-label="Test cycle length over time">
+      <span class="box">6 months</span><span class="go">&rarr;</span><span class="box">1 month</span><span class="go">&rarr;</span><span class="box end">1 week</span>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="#moves">How I did it</a>
+      <a class="btn" href="#playbook">The playbook</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><b class="arrow">6 mo &rarr; 1 wk</b><span>test cycle, in two steps</span></div>
+    <div class="stat" role="listitem"><b>23</b><span>engineers across four product teams</span></div>
+    <div class="stat" role="listitem"><b>Python</b><span>an edX course for anyone who couldn't code, then coached on the job</span></div>
+    <div class="stat" role="listitem"><b>2 hrs</b><span>from a fix to the team being ready to deploy</span></div>
+  </div>
+</div>
+
+<section id="problem">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">The problem</p>
+      <h2>A cycle measured in months can't keep up with the product</h2>
+      <p>Manual testing doesn't scale with the code. Every release meant people running the same checks by hand, again, and the cost showed up as time: a test cycle that took six months. Slow feedback made every other problem worse. Bugs were found late, fixes were expensive, and nobody could release on a day of their choosing.</p>
+      <p>The tests weren't the hard part. The habit was. People who have always tested by hand don't see the repetition, because each run feels like a one-off.</p>
+    </div>
+    <div class="panel">
+      <h3>What I wanted</h3>
+      <ul class="plain">
+        <li>Repetition made visible, so automation stops being an abstract goal.</li>
+        <li>The people who knew the product best writing the automation, not a separate team hired in.</li>
+        <li>Cycle time as the number everyone watched.</li>
+        <li>AI doing the sorting and the chasing, with people on the decisions.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="moves">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">What I did</p>
+      <h2>Four moves, in this order</h2>
+      <p>The cycle shortened in two big steps, not one. Each step needed a different thing from the team.</p>
+    </div>
+    <div class="decisions">
+      <div class="decision">
+        <div class="n">01</div>
+        <h3>Make the cycle time the headline</h3>
+        <p>I tracked how long a full test cycle took and kept it in front of everyone. A number that falls from six months to one month, and then to one week, tells the team that the work is moving and shows leadership what the investment bought.</p>
+        <div class="result"><strong>Result:</strong> six months to a month, then a month to a week, and I held my teams above that bar with fresh CI results every day, ready to deploy within two hours of a fix.</div>
+      </div>
+      <div class="decision">
+        <div class="n">02</div>
+        <h3>Upskill the team I had</h3>
+        <p>Automation needs people who can code. I didn't replace the testers; I trained them. Anyone who couldn't code took an edX Python course straight away, then I coached them on turning what they knew about the product into automated tests.</p>
+        <div class="result"><strong>Result:</strong> the people who understood the product wrote the automation.</div>
+      </div>
+      <div class="decision">
+        <div class="n">03</div>
+        <h3>Coach with one question</h3>
+        <p>When a bug slipped through, I didn't lecture. I asked the engineer who had tested it by hand. The question turns a vague aim, "automate more", into something each person can answer from their own week.</p>
+        <div class="quote">&ldquo;Even though this test isn't in our automated suite, how many times did you run it over the development cycle? Shouldn't it have been automated?&rdquo;<small>The question I asked in one-on-ones and reviews.</small></div>
+        <div class="result"><strong>Result:</strong> engineers began finding the repetition themselves.</div>
+      </div>
+      <div class="decision">
+        <div class="n">04</div>
+        <h3>Give the toil to AI agents</h3>
+        <p>Once the suite was automated, the work left was triage, chasing and release checks. I used AI to build agents that turned those steps into workflows: a triage agent that diagnoses CI failures, and an autonomous deployment agent that verifies readiness and runs the weekly rollout. Engineers kept the decisions.</p>
+        <div class="result"><strong>Result:</strong> engineers spent their time on product goals instead of sorting failures. <a href="./#work">See the agent case studies &rarr;</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="playbook">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">The playbook</p>
+      <h2>How I'd run the same change at a new company</h2>
+      <p>The steps carry over. The order matters more than the tools.</p>
+      <ol class="timeline" style="margin-top:22px">
+        <li><div class="what">Measure the current cycle</div><p>Find out how long a release takes to be known good, and where the days go. Count the manual runs of the same test.</p></li>
+        <li><div class="what">Automate the repeated checks first</div><p>Start with what people run every cycle. Put it in CI with a pass-rate standard, so a red build is a signal and not noise.</p></li>
+        <li><div class="what">Upskill and coach</div><p>Get anyone who can't code into the framework's language at once, then use the repetition question until they ask it themselves.</p></li>
+        <li><div class="what">Add AI where the toil is left</div><p>Triage, test generation, release readiness. Measure each model's cost and keep people on the judgment calls.</p></li>
+      </ol>
+    </div>
+    <div>
+      <p class="eyebrow">Built with</p>
+      <h2 style="margin-bottom:26px">Tools</h2>
+      <div class="panel">
+        <h3>Automation</h3>
+        <div class="tags"><span class="tag">Python</span><span class="tag">CI/CD</span><span class="tag">Jenkins</span><span class="tag">Docker</span></div>
+        <h3 style="margin-top:20px">AI</h3>
+        <div class="tags"><span class="tag">Claude</span><span class="tag">MCP</span><span class="tag">Agent workflows</span><span class="tag">Model cost comparison</span></div>
+        <h3 style="margin-top:20px">People</h3>
+        <div class="tags"><span class="tag">edX Python course</span><span class="tag">Coaching</span><span class="tag">One-on-ones</span></div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h3>What I'd bring to a team</h3>
+        <p style="font-size:16px">A way to move a manual quality group to automation and AI without losing its people: make the repetition visible, teach the skills, and hand the toil to agents.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h2>Moving a team from manual to automated?</h2>
+    <p>I'm happy to talk through how it went, what I'd do differently, and how I'd approach yours. The fastest way to reach me is email.</p>
+    <div class="actions">
+      <a class="btn primary" href="mailto:davemacphee@outlook.com">davemacphee@outlook.com</a>
+      <a class="btn" href="./">All case studies</a>
+      <a class="btn" href="Dave-MacPhee-Resume.pdf">Resume (PDF)</a>
+    </div>
+    <p class="fine">&copy; 2026 Dave MacPhee</p>
+  </div>
+</footer>
+
+</body>
+</html>
