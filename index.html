@@ -155,6 +155,19 @@ footer.contact .ask a { font-weight: 600; }
   nav.top, .actions { display: none; }
   body { background: #fff; }
 }
+.askbox { margin: 22px 0 0; max-width: 680px; }
+.askbox form { display: flex; gap: 8px; }
+.askbox input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+.askbox input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.askbox button { padding: 11px 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.askbox button:disabled { opacity: .6; cursor: wait; }
+.askbox .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.askbox .chips button { background: var(--tag); color: var(--text); border-color: var(--line); font-weight: 500; font-size: 13px; padding: 6px 12px; }
+.askbox .answers { margin: 14px 0 0; display: grid; gap: 10px; }
+.askbox .answer { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.askbox .answer h4 { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
+.askbox .answer p { margin: 0; font-size: 14px; }
+.askbox .status { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -412,7 +425,13 @@ footer.contact .ask a { font-weight: 600; }
     <p class="eyebrow">Contact</p>
     <h2>Let's talk</h2>
     <p>I'm looking for roles leading AI, automation and quality engineering, or building hands-on with AI agents. The fastest way to reach me is email.</p>
-    <div class="ask"><p><strong>Ask me about my work.</strong> Here is an <a href="https://davesjobsearch.online/recruiters">MCP</a> for you.</p></div>
+    <div class="askbox" id="ask">
+      <p><strong>Ask about my career.</strong> This searches my resume and projects and shows the matching facts. It only covers my work. Recruiters' AI assistants can use the <a href="https://davesjobsearch.online/recruiters">MCP</a> instead.</p>
+      <form id="ask-form"><input id="ask-q" type="text" maxlength="120" placeholder="e.g. managed teams, Kubernetes, Roku" aria-label="Ask about my career" autocomplete="off"><button type="submit">Ask</button></form>
+      <div class="chips"><button type="button">Roku</button><button type="button">managed teams</button><button type="button">AI agents</button><button type="button">CI/CD</button></div>
+      <p class="status" id="ask-status" aria-live="polite"></p>
+      <div class="answers" id="ask-answers"></div>
+    </div>
     <div class="actions">
       <a class="btn primary" href="mailto:davemacphee@outlook.com">davemacphee@outlook.com</a>
       <a class="btn" href="https://www.linkedin.com/in/davidmacphee">LinkedIn</a>
@@ -423,5 +442,35 @@ footer.contact .ask a { font-weight: 600; }
   </div>
 </footer>
 
+<script>
+(() => {
+  const form = document.getElementById('ask-form'), input = document.getElementById('ask-q');
+  const status = document.getElementById('ask-status'), out = document.getElementById('ask-answers');
+  const button = form.querySelector('button');
+  async function ask(q) {
+    q = q.trim();
+    if (q.length < 2) return;
+    button.disabled = true; out.replaceChildren(); status.textContent = 'Searching...';
+    try {
+      const res = await fetch('https://davesjobsearch.online/recruiters/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { status.textContent = data.error || 'Something went wrong. Try again later.'; return; }
+      if (!data.matches.length) { status.textContent = data.note || 'Nothing about that in my work profile.'; return; }
+      status.textContent = '';
+      for (const m of data.matches) {
+        const card = document.createElement('div'); card.className = 'answer';
+        const h = document.createElement('h4'); h.textContent = m.title;
+        const p = document.createElement('p'); p.textContent = m.text;
+        card.append(h, p);
+        if (m.url) { const a = document.createElement('a'); a.href = m.url; a.textContent = 'Read more'; card.append(a); }
+        out.append(card);
+      }
+    } catch { status.textContent = 'Could not reach the search. Email me instead.'; }
+    finally { button.disabled = false; }
+  }
+  form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+  document.querySelectorAll('.askbox .chips button').forEach((b) => b.addEventListener('click', () => { input.value = b.textContent; ask(b.textContent); }));
+})();
+</script>
 </body>
 </html>
