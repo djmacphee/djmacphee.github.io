@@ -163,6 +163,11 @@ footer.contact .ask a { font-weight: 600; }
 .askbox button:disabled { opacity: .6; cursor: wait; }
 .askbox .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .askbox .chips button { background: var(--tag); color: var(--text); border-color: var(--line); font-weight: 500; font-size: 13px; padding: 6px 12px; }
+.askbox .chat { display: grid; gap: 10px; margin: 14px 0; }
+.askbox .msg { padding: 10px 14px; border-radius: 12px; font-size: 15px; max-width: 92%; white-space: pre-wrap; }
+.askbox .msg.you { justify-self: end; background: var(--accent-soft); color: var(--ink); }
+.askbox .msg.bot { justify-self: start; background: var(--surface); border: 1px solid var(--line); }
+.askbox .msg.note { justify-self: start; color: var(--muted); font-size: 14px; padding: 0 4px; }
 .askbox .answers { margin: 14px 0 0; display: grid; gap: 10px; }
 .askbox .answer { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
 .askbox .answer h4 { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
@@ -426,11 +431,10 @@ footer.contact .ask a { font-weight: 600; }
     <h2>Let's talk</h2>
     <p>I'm looking for roles leading AI, automation and quality engineering, or building hands-on with AI agents. The fastest way to reach me is email.</p>
     <div class="askbox" id="ask">
-      <p><strong>Ask about my career.</strong> This searches my resume and projects and shows the matching facts. It only covers my work. Recruiters' AI assistants can use the <a href="https://davesjobsearch.online/recruiters">MCP</a> instead.</p>
-      <form id="ask-form"><input id="ask-q" type="text" maxlength="120" placeholder="e.g. managed teams, Kubernetes, Roku" aria-label="Ask about my career" autocomplete="off"><button type="submit">Ask</button></form>
-      <div class="chips"><button type="button">Roku</button><button type="button">managed teams</button><button type="button">AI agents</button><button type="button">CI/CD</button></div>
-      <p class="status" id="ask-status" aria-live="polite"></p>
-      <div class="answers" id="ask-answers"></div>
+      <p><strong>Ask about my career.</strong> An AI answers from my resume and projects only, so it can't tell you anything that isn't there. For anything else, email me. Recruiters' AI assistants can use the <a href="https://davesjobsearch.online/recruiters">MCP</a> instead.</p>
+      <div class="chat" id="ask-log" aria-live="polite"></div>
+      <form id="ask-form"><input id="ask-q" type="text" maxlength="500" placeholder="e.g. What has he led at Roku?" aria-label="Ask about my career" autocomplete="off"><button type="submit">Ask</button></form>
+      <div class="chips"><button type="button">What has he led at Roku?</button><button type="button">How does he use AI agents?</button><button type="button">What is he looking for?</button></div>
     </div>
     <div class="actions">
       <a class="btn primary" href="mailto:davemacphee@outlook.com">davemacphee@outlook.com</a>
@@ -444,32 +448,40 @@ footer.contact .ask a { font-weight: 600; }
 
 <script>
 (() => {
-  const form = document.getElementById('ask-form'), input = document.getElementById('ask-q');
-  const status = document.getElementById('ask-status'), out = document.getElementById('ask-answers');
+  const form = document.getElementById('ask-form'), input = document.getElementById('ask-q'), log = document.getElementById('ask-log');
   const button = form.querySelector('button');
+  const history = []; // what has been said, sent back each time so follow-up questions make sense (the server keeps the last six)
+  const say = (cls, text) => { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.append(d); d.scrollIntoView({ block: 'nearest' }); return d; };
+  function facts(matches) {
+    for (const m of matches) {
+      const card = document.createElement('div'); card.className = 'msg bot';
+      const h = document.createElement('strong'); h.textContent = m.title;
+      const p = document.createElement('div'); p.textContent = m.text;
+      card.append(h, p);
+      if (m.url) { const a = document.createElement('a'); a.href = m.url; a.textContent = 'Read more'; card.append(a); }
+      log.append(card);
+    }
+  }
   async function ask(q) {
     q = q.trim();
     if (q.length < 2) return;
-    button.disabled = true; out.replaceChildren(); status.textContent = 'Searching...';
+    say('you', q); input.value = ''; button.disabled = true;
+    const wait = say('note', 'Thinking...');
+    history.push({ role: 'user', content: q });
     try {
-      const res = await fetch('https://davesjobsearch.online/recruiters/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
+      const res = await fetch('https://davesjobsearch.online/recruiters/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-6) }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { status.textContent = data.error || 'Something went wrong. Try again later.'; return; }
-      if (!data.matches.length) { status.textContent = data.note || 'Nothing about that in my work profile.'; return; }
-      status.textContent = '';
-      for (const m of data.matches) {
-        const card = document.createElement('div'); card.className = 'answer';
-        const h = document.createElement('h4'); h.textContent = m.title;
-        const p = document.createElement('p'); p.textContent = m.text;
-        card.append(h, p);
-        if (m.url) { const a = document.createElement('a'); a.href = m.url; a.textContent = 'Read more'; card.append(a); }
-        out.append(card);
-      }
-    } catch { status.textContent = 'Could not reach the search. Email me instead.'; }
-    finally { button.disabled = false; }
+      wait.remove();
+      if (!res.ok) { say('note', data.error || 'Something went wrong. Try again later.'); history.pop(); return; }
+      if (data.mode === 'chat') { say('bot', data.answer); history.push({ role: 'assistant', content: data.answer }); return; }
+      if (!data.matches.length) { say('note', data.note || 'Nothing about that in my work profile.'); history.pop(); return; }
+      say('note', 'The AI is resting, so here are the matching facts from my profile:');
+      facts(data.matches); history.pop();
+    } catch { wait.remove(); say('note', 'Could not reach the search. Email me instead.'); history.pop(); }
+    finally { button.disabled = false; input.focus(); }
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
-  document.querySelectorAll('.askbox .chips button').forEach((b) => b.addEventListener('click', () => { input.value = b.textContent; ask(b.textContent); }));
+  document.querySelectorAll('.askbox .chips button').forEach((b) => b.addEventListener('click', () => ask(b.textContent)));
 })();
 </script>
 </body>
