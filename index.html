@@ -7,34 +7,30 @@
 <meta name="description" content="Dave MacPhee: software development and automation leader who builds with AI agents. Case studies from Squad Steward, Roku, Poly and Avaya.">
 <meta property="og:title" content="Dave MacPhee: AI and automation engineering leader">
 <meta property="og:description" content="Case studies: an AI triage agent, test cycles from six months to a week, a full web platform built in eight weeks with AI coding agents.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fdb'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3EDM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2a93b'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='%2312161b' text-anchor='middle'%3EDM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #fbfaf7;
-  --surface: #ffffff;
-  --ink: #141c2e;
-  --text: #2b3445;
-  --muted: #5d6779;
-  --line: #e3e0d8;
-  --accent: #2f6fdb;
-  --accent-soft: #e8effc;
-  --tag: #f1efe9;
-  --shadow: 0 1px 2px rgba(20,28,46,.05), 0 8px 24px rgba(20,28,46,.06);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #11151d; --surface: #181d27; --ink: #f1f3f7; --text: #cfd5df; --muted: #8e98a8;
-    --line: #2a313e; --accent: #79a6f2; --accent-soft: #1d2a42; --tag: #222937;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #11151d; --surface: #181d27; --ink: #f1f3f7; --text: #cfd5df; --muted: #8e98a8;
-  --line: #2a313e; --accent: #79a6f2; --accent-soft: #1d2a42; --tag: #222937;
+  --bg: #12161b;
+  --surface: #1a2027;
+  --ink: #eef0f2;
+  --text: #cbd2d9;
+  --muted: #8b96a2;
+  --line: #2a323b;
+  --accent: #f2a93b;
+  --accent-soft: #2b2419;
+  --tag: #1d242c;
+  --on-accent: #12161b;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #fbfaf7; --surface: #ffffff; --ink: #141c2e; --text: #2b3445; --muted: #5d6779; --line: #e3e0d8;
+  --accent: #b86e00; --accent-soft: #fbf0dc; --tag: #f1efe9; --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgba(20,28,46,.05), 0 8px 24px rgba(20,28,46,.06);
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -68,9 +64,7 @@ header.hero { padding: 88px 0 56px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
 .btn:hover { text-decoration: none; border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-:root[data-theme="dark"] .btn.primary { color: #0d1320; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #0d1320; } }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 /* stats */
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 8px 0 0; }
@@ -159,7 +153,7 @@ footer.contact .ask a { font-weight: 600; }
 .askbox form { display: flex; gap: 8px; }
 .askbox input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
 .askbox input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.askbox button { padding: 11px 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.askbox button { padding: 11px 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
 .askbox button:disabled { opacity: .6; cursor: wait; }
 .askbox .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .askbox .chips button { background: var(--tag); color: var(--text); border-color: var(--line); font-weight: 500; font-size: 13px; padding: 6px 12px; }
@@ -173,6 +167,23 @@ footer.contact .ask a { font-weight: 600; }
 .askbox .answer h4 { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
 .askbox .answer p { margin: 0; font-size: 14px; }
 .askbox .status { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.chatfab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; box-shadow: 0 2px 4px rgba(20,28,46,.08), 0 10px 28px rgba(20,28,46,.18); transition: transform .15s ease, border-color .15s ease; }
+.chatfab:hover { border-color: #d97757; transform: translateY(-1px); }
+.chatfab:focus-visible, .chatpanel button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chatpanel { margin: 0; padding: 0; border-top-width: 1px; position: fixed; right: 20px; bottom: 84px; z-index: 60; width: min(390px, calc(100vw - 24px)); height: min(580px, calc(100vh - 112px)); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 8px rgba(20,28,46,.08), 0 18px 48px rgba(20,28,46,.26); overflow: hidden; }
+.chatpanel[hidden] { display: none; }
+.chatpanel header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.chatpanel header .t { flex: 1; min-width: 0; }
+.chatpanel header strong { display: block; color: var(--ink); font-size: 15px; }
+.chatpanel header span.s { display: block; color: var(--muted); font-size: 12px; }
+.chatpanel header .x { all: unset; cursor: pointer; padding: 4px 8px; border-radius: 8px; color: var(--muted); font-size: 22px; line-height: 1; }
+.chatpanel header .x:hover { color: var(--ink); background: var(--tag); }
+.chatpanel .chat { flex: 1; overflow-y: auto; margin: 0; padding: 14px; align-content: start; }
+.chatpanel .chips { padding: 0 14px 8px; margin: 0; }
+.chatpanel form { padding: 10px 14px 14px; border-top: 1px solid var(--line); background: var(--surface); }
+.chatpanel .msg { max-width: 88%; }
+@media (max-width: 520px) { .chatfab { right: 12px; bottom: 12px; padding: 11px 15px; } .chatpanel { right: 12px; bottom: 72px; height: calc(100vh - 96px); } }
+@media (prefers-reduced-motion: reduce) { .chatfab { transition: none; } }
 </style>
 </head>
 <body>
@@ -201,7 +212,7 @@ footer.contact .ask a { font-weight: 600; }
     <div class="actions">
       <a class="btn primary" href="mailto:davemacphee@outlook.com">Email me</a>
       <a class="btn" href="Dave-MacPhee-Resume.pdf">Resume (PDF)</a>
-      <a class="btn" href="https://davesjobsearch.online/recruiters">Ask my AI about my work</a>
+      <a class="btn" href="https://davesjobsearch.online/recruiters" data-open-chat>Ask about my career</a>
       <a class="btn" href="https://www.linkedin.com/in/davidmacphee">LinkedIn</a>
       <a class="btn" href="https://github.com/djmacphee">GitHub</a>
     </div>
@@ -430,12 +441,7 @@ footer.contact .ask a { font-weight: 600; }
     <p class="eyebrow">Contact</p>
     <h2>Let's talk</h2>
     <p>I'm looking for roles leading AI, automation and quality engineering, or building hands-on with AI agents. The fastest way to reach me is email.</p>
-    <div class="askbox" id="ask">
-      <p><strong>Ask about my career.</strong> An AI answers from my resume and projects only, so it can't tell you anything that isn't there. For anything else, email me. Recruiters' AI assistants can use the <a href="https://davesjobsearch.online/recruiters">MCP</a> instead.</p>
-      <div class="chat" id="ask-log" aria-live="polite"></div>
-      <form id="ask-form"><input id="ask-q" type="text" maxlength="500" placeholder="e.g. What has he led at Roku?" aria-label="Ask about my career" autocomplete="off"><button type="submit">Ask</button></form>
-      <div class="chips"><button type="button">What has he led at Roku?</button><button type="button">How does he use AI agents?</button><button type="button">What is he looking for?</button></div>
-    </div>
+    <div class="ask"><p><strong>Ask about my career.</strong> Use the chat at the bottom right of this page, or point your AI assistant at my <a href="https://davesjobsearch.online/recruiters">MCP</a>.</p></div>
     <div class="actions">
       <a class="btn primary" href="mailto:davemacphee@outlook.com">davemacphee@outlook.com</a>
       <a class="btn" href="https://www.linkedin.com/in/davidmacphee">LinkedIn</a>
@@ -446,6 +452,13 @@ footer.contact .ask a { font-weight: 600; }
   </div>
 </footer>
 
+<button class="chatfab" id="chat-fab" type="button" aria-expanded="false" aria-controls="chat-panel"><svg class="spark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#d97757" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="9" transform="rotate(0 12 12)"/><line x1="12" y1="4.5" x2="12" y2="9" transform="rotate(30 12 12)"/><line x1="12" y1="2.5" x2="12" y2="9" transform="rotate(60 12 12)"/><line x1="12" y1="4.5" x2="12" y2="9" transform="rotate(90 12 12)"/><line x1="12" y1="2.5" x2="12" y2="9" transform="rotate(120 12 12)"/><line x1="12" y1="4.5" x2="12" y2="9" transform="rotate(150 12 12)"/><line x1="12" y1="2.5" x2="12" y2="9" transform="rotate(180 12 12)"/><line x1="12" y1="4.5" x2="12" y2="9" transform="rotate(210 12 12)"/><line x1="12" y1="2.5" x2="12" y2="9" transform="rotate(240 12 12)"/><line x1="12" y1="4.5" x2="12" y2="9" transform="rotate(270 12 12)"/><line x1="12" y1="2.5" x2="12" y2="9" transform="rotate(300 12 12)"/><line x1="12" y1="4.5" x2="12" y2="9" transform="rotate(330 12 12)"/></svg><span>Ask me about my work</span></button>
+<section class="chatpanel askbox" id="chat-panel" role="dialog" aria-label="Ask about my career" hidden>
+  <header><div class="t"><strong>Ask about my career</strong><span class="s">An AI answers from my resume and projects only</span></div><button class="x" id="chat-close" type="button" aria-label="Close chat">&times;</button></header>
+  <div class="chat" id="ask-log" aria-live="polite"></div>
+  <div class="chips"><button type="button">What has he led at Roku?</button><button type="button">How does he use AI agents?</button><button type="button">What is he looking for?</button></div>
+  <form id="ask-form"><input id="ask-q" type="text" maxlength="500" placeholder="Ask about Dave's career" aria-label="Ask about Dave's career" autocomplete="off"><button type="submit">Ask</button></form>
+</section>
 <script>
 (() => {
   const form = document.getElementById('ask-form'), input = document.getElementById('ask-q'), log = document.getElementById('ask-log');
@@ -465,6 +478,7 @@ footer.contact .ask a { font-weight: 600; }
   async function ask(q) {
     q = q.trim();
     if (q.length < 2) return;
+    document.querySelector('.chatpanel .chips').style.display = 'none'; // the examples have done their job once someone asks
     say('you', q); input.value = ''; button.disabled = true;
     const wait = say('note', 'Thinking...');
     history.push({ role: 'user', content: q });
@@ -480,6 +494,19 @@ footer.contact .ask a { font-weight: 600; }
     } catch { wait.remove(); say('note', 'Could not reach the search. Email me instead.'); history.pop(); }
     finally { button.disabled = false; input.focus(); }
   }
+  const fab = document.getElementById('chat-fab'), panel = document.getElementById('chat-panel');
+  let greeted = false;
+  function toggle(open) {
+    panel.hidden = !open; fab.setAttribute('aria-expanded', String(open));
+    if (open) {
+      if (!greeted) { greeted = true; say('bot', "Hi, I'm an AI that answers from Dave's resume and projects. Ask me about his career."); }
+      input.focus();
+    } else fab.focus();
+  }
+  fab.addEventListener('click', () => toggle(panel.hidden));
+  document.querySelectorAll('[data-open-chat]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toggle(true); }));
+  document.getElementById('chat-close').addEventListener('click', () => toggle(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) toggle(false); });
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
   document.querySelectorAll('.askbox .chips button').forEach((b) => b.addEventListener('click', () => ask(b.textContent)));
 })();
